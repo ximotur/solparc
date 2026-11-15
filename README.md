@@ -1,12 +1,32 @@
 # SolParc
 
 Aplicació web per a triar parc infantil a València segons el sol i l'ombra.
-Calcula la posició del sol en temps real i mostra, per a 401 zones de jocs de la ciutat,
-quina part està a l'ombra cada mitja hora (a partir dels arbres i edificis d'OpenStreetMap).
+Calcula la posició del sol en temps real i mostra, per a 564 zones de jocs de la ciutat,
+quina part està a l'ombra cada mitja hora (amb l'altura real d'edificis i arbres del vol LiDAR de l'ICV).
+Inclou un mapa de la ciutat amb biblioteques, fonts d'aigua i lavabos públics, un cercador de carrers,
+la temperatura i l'índex UV (Open-Meteo), parcs preferits i un selector de dia i hora.
 
 ## Com obrir-la
 
-És un sol fitxer: `index.html`. Es pot obrir directament al navegador o publicar amb GitHub Pages.
+Publicada amb GitHub Pages, o qualsevol servidor web amb HTTPS. Cal pujar **tots** els fitxers i mantindre'n els noms i les carpetes:
+
+- `index.html`: l'app.
+- `carrers.json`: els carrers del mapa.
+- `manifest.webmanifest` i `icons/`: nom, colors i icones per a instal·lar-la al mòbil.
+- `sw.js`: guarda l'app al dispositiu perquè funcione sense connexió. Ha d'estar al costat d'`index.html`.
+
+Si obriu `index.html` directament des del disc, l'app funciona però no es pot instal·lar ni carregar els carrers.
+
+## Instal·lar-la al mòbil
+
+- **Android (Chrome):** l'app mostra el botó «Instal·la l'app». També es pot fer des del menú ⋮ → «Instal·la l'aplicació».
+- **iPhone (Safari):** Compartir → «Afig a la pantalla d'inici».
+
+Una vegada oberta amb connexió, funciona sense cobertura: parcs, ombres, mapa, fonts, lavabos i biblioteques.
+Sense connexió no hi ha temperatura ni UV reals (es mostra l'última consulta o una estimació).
+
+Quan es publica una versió nova, l'app avisa amb «Hi ha una versió nova de SolParc» i el botó «Actualitza».
+`sw.js` porta un codi de versió que canvia a cada publicació: no l'editeu a mà.
 
 ## Dades i valoracions
 
@@ -16,12 +36,18 @@ quina part està a l'ombra cada mitja hora (a partir dels arbres i edificis d'Op
 
 ## Com es van calcular les ombres
 
-`eines/build_parks.py` llig tres exportacions d'Overpass Turbo (zones de jocs, arbres i edificis)
-i calcula, per al dia 15 de cada mes i cada mitja hora, el percentatge de cada zona a l'ombra.
-És una estimació: no compta tendals, pèrgoles ni arbres que no estiguen al mapa.
+Per al dia 15 de cada mes i cada mitja hora, es llança un raig cap al sol des de cada punt de la zona de jocs
+i es mira si el tapa algun edifici o arbre a menys de 250 m. Les altures són les dels models normalitzats d'1 m
+del vol LiDAR 2015 de l'Institut Cartogràfic Valencià (edificis i vegetació); els edificis i arbres posteriors
+s'afigen des d'OpenStreetMap. El codi és a `eines/lidar_job.js` (s'executa al navegador) i `eines/apply.py`.
+Els altres fitxers d'`eines/` són del càlcul anterior, fet només amb OpenStreetMap.
+És una estimació: els arbres han crescut des del vol i els tendals menuts no hi compten.
 
 ## Llicència de les dades
 
 Dades del mapa © [col·laboradors d'OpenStreetMap](https://www.openstreetmap.org/copyright),
 disponibles sota la llicència Open Database License (ODbL). Les dades de parcs i ombres incloses
 a `index.html` són una base de dades derivada i es distribueixen sota la mateixa llicència ODbL.
+
+Altures d'edificis i vegetació: © [Institut Cartogràfic Valencià](https://icv.gva.es/), Generalitat Valenciana (CC BY 4.0).
+Temperatura i índex UV: [Open-Meteo](https://open-meteo.com/) (CC BY 4.0).
