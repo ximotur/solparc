@@ -1,8 +1,8 @@
 /* SolParc · service worker. Guarda l'app al dispositiu perquè s'òbriga sense connexió.
    La versió canvia a cada publicació; el navegador ho detecta i l'app avisa que n'hi ha una de nova. */
-const VERSION = "solparc-ea0f02998208";
+const VERSION = "solparc-360a5a6e1d62";
 const FONTS = "solparc-fonts-1";
-const CORE = ["./", "index.html", "carrers.json", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
+const CORE = ["./", "index.html", "carrers.json", "solparc-supabase.js", "privacitat.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
 
 self.addEventListener("install", function(e){
   e.waitUntil(caches.open(VERSION).then(function(c){
@@ -24,7 +24,7 @@ self.addEventListener("fetch", function(e){
   var u = new URL(r.url);
   if(u.origin === self.location.origin){
     // L'app i els carrers: sempre de la còpia guardada d'aquesta versió; la xarxa només si hi falta alguna cosa.
-    var key = r.mode === "navigate" ? "index.html" : r;
+    var key = r.mode === "navigate" && !/\/privacitat\.html$/.test(u.pathname) ? "index.html" : r;
     e.respondWith(caches.open(VERSION).then(function(c){
       return c.match(key, {ignoreSearch: true}).then(function(hit){ return hit || fetch(r); });
     }));

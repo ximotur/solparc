@@ -13,6 +13,8 @@ Publicada amb GitHub Pages, o qualsevol servidor web amb HTTPS. Cal pujar **tots
 - `index.html`: l'app.
 - `carrers.json`: els carrers del mapa.
 - `manifest.webmanifest` i `icons/`: nom, colors i icones per a instal·lar-la al mòbil.
+- `solparc-supabase.js`: connecta l'app amb les valoracions compartides (Supabase).
+- `privacitat.html`: avís de privacitat.
 - `sw.js`: guarda l'app al dispositiu perquè funcione sense connexió. Ha d'estar al costat d'`index.html`.
 
 Si obriu `index.html` directament des del disc, l'app funciona però no es pot instal·lar ni carregar els carrers.
@@ -30,9 +32,17 @@ Quan es publica una versió nova, l'app avisa amb «Hi ha una versió nova de So
 
 ## Dades i valoracions
 
-- Les fitxes que afegiu o editeu i les valoracions es guarden **només al navegador de cada dispositiu** (localStorage).
-  La versió publicada a Claude les comparteix entre famílies; aquesta còpia de GitHub, no.
+- Les fitxes i les valoracions es comparteixen entre famílies amb Supabase (`solparc-supabase.js`), sense registre.
+  Si Supabase no respon, es guarden només al navegador de cada dispositiu. La versió de Claude té una base de dades a banda.
+- Al codi només hi ha la clau publicable, que és pública. No hi poseu mai la clau secreta.
 - El càlcul solar usa [SunCalc](https://github.com/mourner/suncalc) (llicència BSD-2).
+
+## Què recomana
+
+Quan fa fresca (temperatura real d'Open-Meteo o, si no n'hi ha, segons el mes) van primer els parcs on toca el sol; quan fa calor, els ombrívols.
+Les zones que cauen dins d'un recinte escolar a OpenStreetMap, o que hi consten com a privades, porten un avís i no es recomanen (`eines/patis_escola.py`).
+
+El codi font separat i el muntatge són a `eines/src/` i `eines/build.py`.
 
 ## Com es van calcular les ombres
 

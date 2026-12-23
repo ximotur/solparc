@@ -1,0 +1,298 @@
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="10" fill="var(--sun)"/><path d="M16 6a10 10 0 0 1 0 20z" fill="var(--shade)"/></svg>
+      SolParc
+    </div>
+    <div class="top-actions">
+      <button class="when-chip" id="whenBtn" type="button" data-when aria-label="Tria un altre dia o una altra hora">
+        <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
+        <span id="whenText">Ara</span>
+      </button>
+      <button class="loc-chip" id="locBtn" type="button" aria-label="Canvia la ubicació">
+        <svg class="ic" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+        <span id="locText">València (exemple)</span>
+      </button>
+    </div>
+    <div class="plan-bar" id="planBar" hidden>
+      <button type="button" class="plan-text" data-when><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span id="planText"></span></button>
+      <button type="button" class="link" data-livenow>Torna a ara</button>
+    </div>
+    <div class="plan-bar off-bar" id="offBar" hidden><span>Sense connexió: veieu les dades guardades al dispositiu.</span></div>
+    <div class="plan-bar upd-bar" id="updBar" hidden><span>Hi ha una versió nova de SolParc.</span><button type="button" class="link" id="updBtn">Actualitza</button></div>
+  </header>
+
+  <!-- TAB: SOL -->
+  <section id="tab-sol" class="block" style="gap:18px">
+    <div class="hero" id="hero">
+      <p class="date" id="dateLabel">—</p>
+      <span class="badge good" id="statusBadge">—</span>
+      <h1 id="statusTitle">Calculant el sol…</h1>
+      <p class="lede" id="statusText"></p>
+    </div>
+
+    <div class="loc-hint" id="locHint" hidden>
+      <span>Ara veieu el centre de València com a exemple. Digueu on sou per a veure els parcs que teniu a prop.</span>
+      <button class="btn sun" type="button" data-loc>Indiqueu on sou</button>
+    </div>
+
+    <div class="block" id="favBlock" hidden>
+      <div class="block-head"><h2 id="favTitle">Els vostres preferits ara</h2></div>
+      <div class="rows" id="favList"></div>
+    </div>
+
+    <div class="block">
+      <div class="block-head"><h2 id="recoTitle">Recomanats ara</h2><button class="link" type="button" data-goto="parcs">Tots els parcs →</button></div>
+      <div class="rows" id="recoList"></div>
+      <p class="hint fav-hint" id="favHint" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/></svg>Obriu un parc i toqueu l'estrela per a tindre'l ací dalt, amb el sol i l'ombra que hi fa.</p>
+    </div>
+
+    <div class="loc-hint quick-box">
+      <span><b>Sou al parc ara?</b> Digueu quins jocs hi ha en deu segons.</span>
+      <button class="btn primary" type="button" data-quick>Soc al parc</button>
+    </div>
+
+    <div class="loc-hint pwa-box" id="pwaBox" hidden>
+      <span id="pwaText"></span>
+      <div class="pwa-btns"><button class="btn sun" type="button" id="pwaInstall">Instal·la l'app</button><button class="btn ghost" type="button" id="pwaNo">Ara no</button></div>
+    </div>
+
+    <div class="block">
+      <div class="block-head"><h2 id="sunTitle">El sol de hui</h2></div>
+      <div class="panel sun-panel">
+      <svg class="sky pickable" id="sky" viewBox="0 0 340 128" role="img" aria-label="Altura del sol durant el dia. Toqueu la corba per a veure una altra hora."></svg>
+      <p class="sky-hint">Toqueu la corba per a veure una altra hora, o <button type="button" class="link" data-when>trieu un altre dia</button>.</p>
+      <dl class="facts" id="facts"></dl>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="block-head"><h2 id="wxTitle">Temperatura, UV i vitamina D ara</h2><button type="button" class="info-btn" id="wxInfo" data-info="iWx" aria-expanded="false" aria-controls="iWx" aria-label="D'on ix aquesta informació"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.4v.4"/></svg></button></div>
+      <div class="panel wx" id="wxPanel"></div>
+    </div>
+
+    <div class="block">
+      <div class="block-head"><h2 id="winTitle">Millors hores de hui</h2></div>
+      <div class="panel" id="windows"></div>
+    </div>
+  </section>
+
+  <!-- TAB: PARCS -->
+  <section id="tab-parcs" class="block" style="gap:14px" hidden>
+    <div class="block-head" style="align-items:center"><div style="display:flex; flex-direction:column; gap:2px"><h2 style="font-size:1.6rem; font-weight:800">Parcs</h2><span class="muted" id="dataMode" style="font-size:.8rem"></span></div><button class="btn sun" type="button" id="addBtn" style="padding:8px 14px">+ Afig un parc</button></div>
+    <div id="importBox" hidden></div>
+    <input class="search" id="q" type="search" placeholder="Busca per nom o carrer" autocomplete="off">
+    <div class="chips" id="filters" role="group" aria-label="Filtres"></div>
+    <div class="sortrow">
+      <span id="countLabel"></span>
+      <label>Ordena per
+        <select id="sort">
+          <option value="reco">Millor ara</option>
+          <option value="dist">Més a prop</option>
+          <option value="sun">Més sol ara</option>
+          <option value="shade">Més ombra ara</option>
+          <option value="rating">Millor valorats</option>
+          <option value="clean">Més nets</option>
+        </select>
+      </label>
+    </div>
+    <div class="rows" id="parkList"></div>
+    <a class="btn ghost" id="mapLink" href="https://www.google.com/maps/search/parque+infantil" target="_blank" rel="noopener" style="align-self:center">Descobreix parcs a Google Maps ↗</a>
+    <button type="button" class="link info-link" data-info="iFoot" aria-expanded="false" aria-controls="iFoot"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.4v.4"/></svg>D'on ixen les dades</button>
+    <p class="foot-note" id="iFoot" hidden>El sol es calcula en temps real per a la teua ubicació. Les zones de jocs de València, el mapa i els carrers surten d'OpenStreetMap. L'ombra hora a hora es calcula amb l'altura real d'edificis i arbres del vol LiDAR de l'Institut Cartogràfic Valencià, tenint en compte tot el que hi ha a 250 m de cada zona; les fitxes i valoracions les completen les famílies.<br>Mapa i dades: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">col·laboradors d'OpenStreetMap</a> (ODbL). Altures LiDAR 2015: © <a href="https://icv.gva.es/" target="_blank" rel="noopener">Institut Cartogràfic Valencià</a>, Generalitat (CC BY 4.0).</p>
+    <p class="foot-note" id="privLink" hidden><a href="privacitat.html">Privacitat i contacte</a></p>
+  </section>
+
+  <!-- TAB: MAPA -->
+  <section id="tab-mapa" class="block" style="gap:10px" hidden>
+    <div class="map-search">
+      <input class="search" id="mq" type="search" placeholder="Busca un carrer de València" autocomplete="off" aria-label="Busca un carrer">
+      <div class="street-results" id="mResults" role="listbox" aria-label="Carrers trobats"></div>
+    </div>
+    <div class="map-wrap" id="mapWrap">
+      <canvas id="map" tabindex="0" role="application" aria-label="Mapa de València amb les zones de jocs acolorides segons l'estat d'ara. Fletxes per a moure'l, més i menys per al zoom."></canvas>
+      <button type="button" class="btn sun map-place" id="placeBtn" aria-pressed="false">Marca on som</button>
+      <div class="map-ctrl">
+        <div class="zoom"><button type="button" id="zIn" aria-label="Apropa">+</button><button type="button" id="zOut" aria-label="Allunya">−</button></div>
+        <button type="button" id="zLib" aria-pressed="true" aria-label="Mostra les biblioteques públiques" title="Biblioteques públiques"><svg class="ic" viewBox="0 0 24 24"><path d="M4 5.5C6.5 4.5 9.5 4.5 12 6c2.5-1.5 5.5-1.5 8-.5V19c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5z"/><path d="M12 6v13.5"/></svg></button>
+        <button type="button" id="zAmen" aria-pressed="true" aria-label="Mostra les fonts d'aigua i els lavabos públics" title="Fonts d'aigua i lavabos"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3c3 4.2 6 7.6 6 11a6 6 0 0 1-12 0c0-3.4 3-6.8 6-11z"/></svg></button>
+        <button type="button" id="zMe" aria-label="Centra el mapa on sou"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7"/></svg></button>
+      </div>
+      <div class="map-tip" id="mapTip" role="status" hidden></div>
+      <span class="map-credit">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></span>
+    </div>
+    <div class="legend map-legend">
+      <span><i class="dot" style="background:var(--shade)"></i>Bon moment</span>
+      <span><i class="dot" style="background:var(--hot)"></i>Massa sol</span>
+      <span><i class="dot" style="background:var(--sun)"></i>Fosc o fred</span>
+      <span><i class="dot" style="background:var(--night)"></i>De nit, sense llum</span>
+      <span><i class="dot" style="background:var(--info)"></i>On sou</span>
+      <span><i class="sq" style="background:var(--lib)"></i>Biblioteca pública</span>
+      <span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width:13px;height:13px;fill:var(--sun);stroke:var(--ink);stroke-width:1.6"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/></svg>Preferit</span>
+      <span><i class="dot" style="background:var(--water)"></i>Font d'aigua</span>
+      <span><i class="sq" style="background:var(--wc)"></i>Lavabo públic</span>
+    </div>
+    <p class="hint map-osm">Falta una zona de jocs, una font o un lavabo, o n'hi ha algun de malament? <a id="osmNoteMap" target="_blank" rel="noopener" href="https://www.openstreetmap.org/note/new">Deixeu una nota a OpenStreetMap</a> al punt que esteu mirant.</p>
+  </section>
+
+</div>
+
+<nav class="nav" aria-label="Navegació">
+  <div class="nav-inner">
+    <button class="tab" type="button" data-tab="sol" aria-current="page">
+      <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>
+      <span id="solTab">Sol ara</span>
+    </button>
+    <button class="tab" type="button" data-tab="mapa" id="tabMapa">
+      <svg class="ic" viewBox="0 0 24 24"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>
+      Mapa
+    </button>
+    <button class="tab" type="button" data-tab="parcs">
+      <svg class="ic" viewBox="0 0 24 24"><circle cx="8" cy="8" r="4.5"/><path d="M8 12.5V21M14 21v-9l4-4 4 4M14 16h8"/></svg>
+      Parcs
+    </button>
+  </div>
+</nav>
+
+<dialog class="sheet" id="detailSheet" aria-labelledby="dTitle">
+  <div class="sheet-head">
+    <div><h2 id="dTitle">—</h2><p id="dSub"></p></div>
+    <div class="head-btns"><button class="x fav-btn" type="button" id="dFav" data-fav aria-pressed="false" aria-label="Afig als preferits"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/></svg></button>
+    <button class="x" type="button" data-close aria-label="Tanca"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  </div>
+  <div class="sheet-body">
+    <div id="dInfo" style="display:flex; flex-direction:column; gap:20px"></div>
+    <section>
+      <h3>La teua valoració</h3>
+      <div id="dRate"></div>
+    </section>
+    <div id="dComments"></div>
+    <div id="dOsm"></div>
+    <div class="actions" id="dActions"></div>
+  </div>
+</dialog>
+
+<dialog class="sheet" id="formSheet" aria-labelledby="fTitle">
+  <div class="sheet-head">
+    <div><h2 id="fTitle">Afig un parc</h2><p>Comparteix què té el parc perquè altres famílies ho sàpiguen.</p></div>
+    <button class="x" type="button" data-close aria-label="Tanca"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <form class="sheet-body" id="parkForm">
+    <div class="field"><label for="fName">Nom del parc</label><input type="text" id="fName" maxlength="80" required placeholder="p. ex. Parc de la Glorieta"></div>
+    <div class="field">
+      <span class="lbl">Ubicació</span>
+      <div class="coord-line">
+        <button type="button" class="btn ghost" id="fGps">
+          <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7"/></svg>
+          Estic al parc ara
+        </button>
+      </div>
+      <input type="text" id="fCoords" placeholder="o enganxa coordenades: 39.4699, -0.3763" autocomplete="off">
+      <span class="hint">A Google Maps, mantín premut damunt del parc i copia les coordenades que apareixen.</span>
+    </div>
+    <div class="field">
+      <span class="lbl">Ombra</span>
+      <div class="seg-ctrl" role="radiogroup" aria-label="Ombra">
+        <label><input type="radio" name="fOmbra" value="molta" id="fOmbra-molta">Molta</label>
+        <label><input type="radio" name="fOmbra" value="parcial" id="fOmbra-parcial" checked>Parcial</label>
+        <label><input type="radio" name="fOmbra" value="poca" id="fOmbra-poca">Poca</label>
+      </div>
+    </div>
+    <div class="field">
+      <label for="fTerra">Terra de la zona de jocs</label>
+      <select id="fTerra">
+        <option value="">No ho sé</option>
+        <option value="cautxu">Cautxú</option>
+        <option value="sorra">Sorra</option>
+        <option value="gespa">Gespa artificial</option>
+        <option value="grava">Terra o grava</option>
+        <option value="dur">Paviment dur (asfalt, formigó, rajola)</option>
+      </select>
+    </div>
+    <div class="field">
+      <span class="lbl">Edats</span>
+      <div class="toggles" id="fAges"></div>
+    </div>
+    <div class="field">
+      <span class="lbl">Jocs que hi ha</span>
+      <div class="toggles" id="fJocs"></div>
+    </div>
+    <div class="field">
+      <span class="lbl">Què més hi ha</span>
+      <div class="toggles" id="fFeats"></div>
+    </div>
+    <div class="field"><label for="fNota">Nota breu <span class="hint">(opcional)</span></label><input type="text" id="fNota" maxlength="160" placeholder="p. ex. Tirolina, molt de vent a la vesprada…"></div>
+    <div class="actions"><button type="submit" class="btn primary" id="fSave">Guarda el parc</button><button type="button" class="btn ghost" data-close>Cancel·la</button></div>
+  </form>
+</dialog>
+
+<dialog class="sheet" id="quickSheet" aria-labelledby="qTitle">
+  <div class="sheet-head">
+    <div><h2 id="qTitle">En quin parc esteu?</h2><p id="qSub"></p></div>
+    <button class="x" type="button" data-close aria-label="Tanca"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="sheet-body">
+    <div id="qNear"></div>
+    <div id="qForm" hidden>
+      <section><h3>Jocs</h3><div class="toggles quick-grid" id="qJocs"></div></section>
+      <section><h3>Què més hi ha</h3><div class="toggles quick-grid" id="qFeats"></div></section>
+      <section><h3>Terra</h3><div class="toggles" id="qTerra"></div></section>
+      <p class="hint">El que no marqueu constarà com que no hi és.</p>
+      <div class="quick-save"><button type="button" class="btn primary" id="qSave">Guarda</button></div>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="sheet" id="whenSheet" aria-labelledby="wTitle">
+  <div class="sheet-head">
+    <div><h2 id="wTitle">Quan hi aneu?</h2><p>Mireu el sol i l'ombra dels parcs per a un altre dia o una altra hora.</p></div>
+    <button class="x" type="button" data-close aria-label="Tanca"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="sheet-body">
+    <section>
+      <h3>Dia</h3>
+      <div class="chips" id="wDays" role="group" aria-label="Dia"></div>
+      <div class="field"><label for="wDate">Un altre dia</label><input type="date" id="wDate"></div>
+    </section>
+    <section>
+      <h3>Hora</h3>
+      <div class="when-time"><output id="wTimeOut" for="wTime">17:30</output><span id="wDayOut" class="muted"></span></div>
+      <input type="range" id="wTime" min="300" max="1380" step="10" value="1050" aria-label="Hora del dia">
+      <div class="chips" id="wQuick" role="group" aria-label="Hores habituals"></div>
+      <div class="when-sun" id="wSun"></div>
+      <div id="wBar"></div>
+    </section>
+    <div class="actions"><button type="button" class="btn primary" id="wApply">Mostra-ho</button><button type="button" class="btn ghost" id="wNow" data-livenow>Torna a ara</button></div>
+  </div>
+</dialog>
+
+<dialog class="sheet" id="locSheet" aria-labelledby="lTitle">
+  <div class="sheet-head">
+    <div><h2 id="lTitle">On esteu?</h2><p>Serveix per a calcular el sol i les distàncies. Es guarda només en aquest dispositiu.</p></div>
+    <button class="x" type="button" data-close aria-label="Tanca"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="sheet-body">
+    <div class="field">
+      <label for="lStreet">Busca el carrer</label>
+      <input type="search" id="lStreet" placeholder="p. ex. Colón, Av. del Port, Pl. de Patraix" autocomplete="off">
+      <div class="street-results" id="lResults" role="listbox" aria-label="Carrers trobats"></div>
+      <span class="hint">Carrers de la ciutat de València. Després podeu tocar el mapa per a afinar el punt.</span>
+    </div>
+    <div class="actions">
+      <button type="button" class="btn primary" id="lPick">Tria el punt al mapa</button>
+      <button type="button" class="btn ghost" id="lGps">Usa la ubicació del dispositiu</button>
+    </div>
+    <details class="more">
+      <summary>Escriure coordenades</summary>
+      <div class="field">
+        <label for="lCoords">Coordenades</label>
+        <input type="text" id="lCoords" placeholder="39.4699, -0.3763" autocomplete="off">
+        <div class="actions"><button type="button" class="btn ghost" id="lSet">Aplica</button></div>
+      </div>
+    </details>
+    <div class="actions"><button type="button" class="btn ghost" id="lReset">Torna a l'exemple (València)</button></div>
+  </div>
+</dialog>
+
+
+<div class="toast" id="toast" role="status" hidden></div>
